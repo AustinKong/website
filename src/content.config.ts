@@ -20,10 +20,10 @@ const blog = defineCollection({
 
 const til = defineCollection({
 	loader: glob({
-		pattern: '**/index.md',
+		pattern: '**/index.{md,mdx}',
 		base: tilContentDirectory,
 		generateId: ({ entry }) =>
-			entry.replace(/[/\\]index\.md$/i, '').replaceAll('\\', '/'),
+			entry.replace(/[/\\]index\.mdx?$/i, '').replaceAll('\\', '/'),
 	}),
 	schema: z.object({
 		title: z.string(),

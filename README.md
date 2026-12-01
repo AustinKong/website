@@ -6,7 +6,7 @@ image components, and a small Matter.js interaction for technology tags.
 
 ## Requirements
 
-- Node.js 22.12 or newer
+- Node.js 22.23.4 or newer
 - npm
 
 ## Local development
@@ -31,7 +31,7 @@ Set `TIL_CONTENT_DIR` to its `notes` directory if it lives elsewhere.
 ### TIL and Excalidraw
 
 TIL Markdown is loaded directly from the separate `today-i-learned` repository.
-Nothing is copied into this repository. Only `notes/**/index.md` files are
+Nothing is copied into this repository. Both `notes/**/index.md` and `notes/**/index.mdx` files are
 published. Notes provide `title` and `category` frontmatter; an optional
 `draft: true` shows a note only in the local development site. `.excalidraw`
 image references are rewritten to
@@ -63,11 +63,34 @@ The Excalidraw implementation is grouped under `scripts/excalidraw/`:
 official export API. The top-level `export-excalidraw.mjs` and
 `prepare-til.mjs` files handle single-file and build-time batch exports.
 
+### Interactive content
+
+Blogs and TILs support React islands in MDX. Keep note-specific components
+in a `components/` subdirectory beside the note and import them with a
+relative path:
+
+```mdx
+import ClockSimulation from './components/ClockSimulation';
+
+Step through the page references:
+
+<ClockSimulation client:visible />
+```
+
+Shared website components live in `src/components/` and can be imported
+through the `@components/` alias. React dependencies are supplied by the
+website, including for components loaded from the TIL repository.
+
+`client:visible` loads and hydrates the island when it enters the viewport.
+Use an `.mdx` extension for interactive notes; ordinary notes can stay as
+`.md`. Their URLs and knowledge-graph IDs are unchanged. Math, wikilinks,
+Mermaid, and Excalidraw use the existing Markdown plugins.
+
 ### TIL knowledge graph
 
 The `/til` page renders an interactive Cytoscape graph. Graph data is generated
 automatically by `npm run dev` and `npm run build`. The generator treats every
-`notes/**/index.md` as a node and every
+`notes/**/index.{md,mdx}` as a node and every
 `[[Note Title]]` wiki-link as a directed edge. It writes the deterministic
 result to `.generated/til-graph.json`. Duplicate note titles and links to
 unknown notes fail the command. The graph builder treats every

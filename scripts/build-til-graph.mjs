@@ -23,7 +23,7 @@ async function collectEntries(directory) {
 
 		if (item.isDirectory()) {
 			entries.push(...(await collectEntries(candidate)));
-		} else if (item.isFile() && item.name.toLowerCase() === 'index.md') {
+		} else if (item.isFile() && /^index\.mdx?$/i.test(item.name)) {
 			entries.push(candidate);
 		}
 	}
@@ -71,7 +71,7 @@ async function buildTilGraph() {
 		const entry = path
 			.relative(sourceRoot, entryFile)
 			.replaceAll(path.sep, '/');
-		const id = entry.replace(/\/index\.md$/i, '');
+		const id = entry.replace(/\/index\.mdx?$/i, '');
 		const title = requireString(frontmatter.title, 'title', entry);
 		const category = requireString(frontmatter.category, 'category', entry);
 		const draft = requireDraft(frontmatter.draft, entry);

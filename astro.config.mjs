@@ -1,5 +1,6 @@
 import { defineConfig, fontProviders } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import react from '@astrojs/react';
 import { unified } from '@astrojs/markdown-remark';
 import mermaid from 'astro-mermaid';
 import rehypeKatex from 'rehype-katex';
@@ -77,6 +78,7 @@ export default defineConfig({
 	],
 	integrations: [
 		mdx(),
+		react(),
 		mermaid({
 			mermaidConfig: {
 				// No support for hand-drawn sequence diagrams yet https://github.com/mermaid-js/mermaid/issues/1886
@@ -111,5 +113,10 @@ export default defineConfig({
 			},
 		}),
 	],
+	vite: {
+		// Astro 7.1 needs this React 18 client entry explicitly prebundled in dev.
+		optimizeDeps: { include: ['react-dom/client'] },
+		resolve: { dedupe: ['react', 'react-dom'] },
+	},
 	compressHTML: true,
 });
